@@ -65,6 +65,7 @@ for (const [from, to] of Object.entries(links)) body = body.replaceAll(`href="${
 		--border: rgba(236, 232, 226, 0.14);
 		--accent: #82b3ef;
 		--code: #23211e;
+		--quote: #23211e;   /* the opening's card: a step above the page, as the light one is a step below */
 	}
 	/* The pill buttons (Back to top, Agensh 1.0, the code link): black with white text, as on the light page (the
 	   user's request, 2026-12-15), with a light outline so that they stand out from the dark page. */
@@ -83,15 +84,6 @@ for (const [from, to] of Object.entries(links)) body = body.replaceAll(`href="${
 	:root[data-theme='dark'] .tagline,
 	:root[data-theme='dark'] .statement {
 		border-color: rgba(236, 232, 226, 0.25);
-	}
-	:root[data-theme='dark'] .lead-lines a {
-		border-color: rgba(236, 232, 226, 0.3);
-	}
-	:root[data-theme='dark'] .lead-lines a:hover,
-	:root[data-theme='dark'] .lead-lines a:focus-visible {
-		box-shadow:
-			0 2px 6px rgba(0, 0, 0, 0.3),
-			0 10px 28px rgba(0, 0, 0, 0.4);
 	}
 	/* A figure's tabs and buttons (the user's requests, 2026-12-15). The selected tab black with white text and a
 	   light outline, as the pill buttons; the others in muted text on the surface with a faint outline, brightening
