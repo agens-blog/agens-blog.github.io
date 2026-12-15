@@ -52,9 +52,10 @@ for (const [from, to] of Object.entries(links)) body = body.replaceAll(`href="${
 	}
 
 	/* Dark theme for the project pages' own colour variables (--page, --surface, --ink, …) and the few
-	   colours they set directly. Figures keep the light palette, on a white card of their own here (the
-	   pages themselves have none): their charts and diagrams, with no background of their own, are drawn
-	   for a light page. */
+	   colours they set directly. Figures sit on the dark page with no card under them (the user's request,
+	   2026-12-15): the charts swap in their dark copies (page.js; drawn by the figure scripts, see
+	   ~/agensh15_dark.py, for this --page), and the colours the page draws on them, and Figure 5's inline
+	   diagram, follow here. */
 	:root[data-theme='dark'] {
 		--page: #181716;
 		--surface: #23211e;
@@ -87,17 +88,69 @@ for (const [from, to] of Object.entries(links)) body = body.replaceAll(`href="${
 			0 2px 6px rgba(0, 0, 0, 0.3),
 			0 10px 28px rgba(0, 0, 0, 0.4);
 	}
-	:root[data-theme='dark'] figure {
-		--surface: #fff;
-		--ink: #111;
-		--ink-2: #4a4944;
-		--muted: #77756f;
-		--border: rgba(17, 17, 17, 0.12);
-		--accent: #256abf;
-		color: var(--ink);
-		color-scheme: light;
-		background: var(--surface);
-		border-radius: 16px;
-		padding: clamp(12px, 2.4vw, 26px);
+	/* A figure's tabs and buttons: the selected tab in the text colour, as it is black on the light page;
+	   the hovered buttons' text dark on the light accent, as .btn's. */
+	:root[data-theme='dark'] .tab:hover {
+		border-color: rgba(236, 232, 226, 0.3);
+	}
+	:root[data-theme='dark'] .tab[aria-selected='true'] {
+		background: #ece8e2;
+		border-color: #ece8e2;
+		color: #181716;
+	}
+	:root[data-theme='dark'] .replay-btn:hover,
+	:root[data-theme='dark'] .replay-btn:focus-visible,
+	:root[data-theme='dark'] .copy-btn:hover,
+	:root[data-theme='dark'] .copy-btn:focus-visible {
+		color: #181716;
+	}
+	/* On a chart, as in its dark copy (~/agensh15_dark.py): the hover guides in the secondary text colour,
+	   their values in the text colour, and the halos behind the page's labels and the guide's dot in the
+	   page colour. */
+	:root[data-theme='dark'] svg.agf .end-labels text {
+		stroke: #181716;
+	}
+	:root[data-theme='dark'] svg.agf .guides line {
+		stroke: #b5b4b1;
+	}
+	:root[data-theme='dark'] svg.agf .guides text {
+		fill: #ece8e2;
+	}
+	:root[data-theme='dark'] svg.agf .guides circle {
+		stroke: #181716;
+	}
+	/* Figure 5 (inline): text, lines and arrowheads in the text colour, the dotted rules dim, the clouds the
+	   page with a light outline, and the agents' pills dark tints of their hues (OKLCH L 0.37), over 8:1
+	   with the text. */
+	:root[data-theme='dark'] .fig-infrastructure text {
+		fill: #ece8e2;
+	}
+	:root[data-theme='dark'] .fig-infrastructure .line,
+	:root[data-theme='dark'] .fig-infrastructure [stroke='#111'] {
+		stroke: #ece8e2;
+	}
+	:root[data-theme='dark'] .fig-infrastructure [fill='#111'] {
+		fill: #ece8e2;
+	}
+	:root[data-theme='dark'] .fig-infrastructure .rule {
+		stroke: #5a5853;
+	}
+	:root[data-theme='dark'] .fig-infrastructure [fill='#fff'] {
+		fill: #181716;
+	}
+	:root[data-theme='dark'] .fig-infrastructure [stroke='#042433'] {
+		stroke: #cfc9c1;
+	}
+	:root[data-theme='dark'] .fig-infrastructure [fill='#c2f1c8'] {
+		fill: #204a28;
+	}
+	:root[data-theme='dark'] .fig-infrastructure [fill='#ccccff'] {
+		fill: #3c3966;
+	}
+	:root[data-theme='dark'] .fig-infrastructure [fill='#f2cfee'] {
+		fill: #553053;
+	}
+	:root[data-theme='dark'] .fig-infrastructure [fill='#c1e5f5'] {
+		fill: #00475e;
 	}
 </style>

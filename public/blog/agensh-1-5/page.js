@@ -27,8 +27,9 @@ const loadSvg = (key, url) => {
 };
 let mounts = 0;
 // Put the SVG text in the panel, in place of its image. Ids get a prefix of their own, as several figures share
-// matplotlib's glyph, marker and clip ids; each figure's styles are scoped by its root class.
-const mount = (panel, text, img) => {
+// matplotlib's glyph, marker and clip ids; each figure's styles are scoped by its root class. A still figure (class
+// still) shows its finished state at once, with no animation, and answers the pointer straight away.
+const mount = (panel, text, img, still = false) => {
   const p = `f${++mounts}-`;
   text = text.replace(/\bid="([^"]+)"/g, `id="${p}$1"`).replace(/url\(#([^)]+)\)/g, `url(#${p}$1)`)
     .replace(/href="#([^"]+)"/g, `href="#${p}$1"`);
@@ -37,6 +38,7 @@ const mount = (panel, text, img) => {
   svg.removeAttribute("height");
   svg.setAttribute("role", "img");
   svg.setAttribute("aria-label", img.alt);
+  svg.classList.toggle("still", still);
   panel.querySelector("svg.agf")?.remove();
   img.hidden = true;
   panel.append(svg);
@@ -275,22 +277,45 @@ const interact = (panel, svg) => {
   svg.addEventListener("pointerdown", e => { if (!hits.contains(e.target)) { current = null; clear(); } });
   // Live once every animation is over: an element starts at --d and runs for --t, or settles at --e (Figures 1 to 3).
   const time = (el, name) => parseFloat(el.style.getPropertyValue(name)) || 0;
-  const end = matchMedia("(prefers-reduced-motion: reduce)").matches ? 0
+  const end = matchMedia("(prefers-reduced-motion: reduce)").matches || svg.classList.contains("still") ? 0
     : Math.max(0, ...[...svg.querySelectorAll('[style*="--d"]')].map(el => Math.max(time(el, "--d") + time(el, "--t"), time(el, "--e")))) + .7;
   setTimeout(() => svg.classList.add("live"), end * 1000);
 };
+// The blog's dark theme (<html data-theme="dark">; the project site has none) shows each figure's dark copies, drawn
+// for a dark page (data-dark-static, data-dark-src and data-dark-js, beside the light src, data-src and data-js), and
+// swaps them in whenever the theme changes: the static image, and a figure already played, in its finished state.
+const dark = () => document.documentElement.dataset.theme === "dark";
+const copy = img => dark() && img.dataset.darkJs
+  ? { key: `${img.dataset.figure}-dark`, still: img.dataset.darkStatic, src: img.dataset.darkSrc, js: img.dataset.darkJs }
+  : { key: img.dataset.figure, still: img.dataset.lightStatic, src: img.dataset.src, js: img.dataset.js };
+const paint = img => {
+  img.dataset.lightStatic ??= img.getAttribute("src");
+  const src = copy(img).still;
+  if (img.getAttribute("src") !== src) img.setAttribute("src", src);
+};
+const rethemes = [];
+new MutationObserver(() => rethemes.forEach(f => f())).observe(document.documentElement, { attributeFilter: ["data-theme"] });
 document.querySelectorAll(".anim-figure").forEach(figure => {
   const tabs = [...figure.querySelectorAll('[role="tab"]')];
   let plays = 0;
-  const play = () => {
-    const panel = figure.querySelector(".panel:not([hidden])"), img = panel.querySelector("img[data-src]");
-    loadSvg(img.dataset.figure, img.dataset.js).then(text => mount(panel, text, img)).catch(() => {
-      // If the script can't load, play the animation as an image: no hover then.
-      const url = new URL(img.dataset.src, document.baseURI);
+  const show = (panel, still) => {
+    const img = panel.querySelector("img[data-src]"), { key, src, js } = copy(img);
+    loadSvg(key, js).then(text => mount(panel, text, img, still)).catch(() => {
+      // If the script can't load, play the animation as an image (no hover then), or for a still one show the image.
+      panel.querySelector("svg.agf")?.remove();
+      img.hidden = false;
+      if (still) return paint(img);
+      const url = new URL(src, document.baseURI);
       url.searchParams.set("play", ++plays);
       img.src = url.href;
     });
   };
+  const play = () => show(figure.querySelector(".panel:not([hidden])"), false);
+  figure.querySelectorAll("img[data-src]").forEach(paint);
+  rethemes.push(() => figure.querySelectorAll(".panel").forEach(panel => {
+    paint(panel.querySelector("img[data-src]"));
+    if (panel.querySelector("svg.agf")) show(panel, true);
+  }));
   const select = tab => {
     tabs.forEach(t => {
       const on = t === tab;
