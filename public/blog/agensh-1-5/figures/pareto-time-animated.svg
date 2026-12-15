@@ -46,7 +46,7 @@ L 0 310.440431
 z
 " style="fill: none"/>
   </g>
-  <g id="axes_gpt" data-ox="58.3200" data-oy="95.5095" data-kx="3.7979" data-ky="6.6943" data-u="h">
+  <g id="axes_gpt" data-scale="linear" data-u="h" data-ox="58.3200" data-oy="95.5095" data-kx="3.797877" data-ky="6.6943">
    <g id="patch_2">
     <path d="M 58.32 229.395744 
 L 437.5 229.395744 
@@ -2487,7 +2487,7 @@ z
 " style="fill: #9f9e9a"/>
    </g>
   </g>
-  <g id="axes_opus" data-ox="510.0200" data-oy="162.4526" data-kx="3.7979" data-ky="3.3472" data-u="h">
+  <g id="axes_opus" data-scale="linear" data-u="h" data-ox="510.0200" data-oy="162.4526" data-kx="3.797877" data-ky="3.3472">
    <g id="patch_4">
     <path d="M 510.02 229.395744 
 L 889.2 229.395744 

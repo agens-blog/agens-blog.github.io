@@ -145,11 +145,13 @@ const interact = (panel, svg) => {
     const t = Math.max(0, Math.min(1, ((q.x - a.x) * dx + (q.y - a.y) * dy) / (dx * dx + dy * dy || 1)));
     return { x: a.x + t * dx, y: a.y + t * dy };
   };
-  // A point's value off a panel's scales (data-ox and data-oy, where $100 and 50% are; data-kx, SVG units per tenfold
-  // budget, on the log axis; data-ky, per pass-rate point), as a dot's own is given. A panel on wall time (data-u "h",
-  // Figure 3) has a linear axis: data-ox is where 0 hours is, data-kx an hour across.
+  // A point's value off a panel's scales, as a dot's own is given: on a linear axis (data-scale; Figure 2's budget, the
+  // user's request, 2026-12-15, and Figure 3's wall time, data-u "h"), data-ox is where 0 is and data-kx a dollar (or an
+  // hour) across; on a log budget axis (Figure 1), data-ox is where $100 is and data-kx a tenfold budget across. data-oy
+  // is where 50% is, data-ky a pass-rate point up.
   const hours = axes => axes.dataset.u === "h";
-  const amount = (axes, x) => hours(axes) ? (x - +axes.dataset.ox) / +axes.dataset.kx : 100 * 10 ** ((x - +axes.dataset.ox) / +axes.dataset.kx);
+  const amount = (axes, x) => axes.dataset.scale === "linear" ? (x - +axes.dataset.ox) / +axes.dataset.kx
+    : 100 * 10 ** ((x - +axes.dataset.ox) / +axes.dataset.kx);
   const value = (axes, p) => axes?.dataset.ox ? `${(50 + (+axes.dataset.oy - p.y) / +axes.dataset.ky).toFixed(2)}% at ${
     hours(axes) ? `${+amount(axes, p.x).toFixed(1)}h` : `$${Math.round(amount(axes, p.x)).toLocaleString("en-US")}`}` : "";
   // A hovered point on the frontier or the single agent's curve (data-vs, the curve it is compared with) compares the
