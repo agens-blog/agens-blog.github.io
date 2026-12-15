@@ -1,0 +1,75 @@
+---
+/**
+ * One card inside <Compare>. `label` is the bold heading above the card, `note` the
+ * lighter text beside it, and `accent` tints the card and label blue.
+ * Line breaks inside the card are kept as written.
+ */
+interface Props {
+	label?: string;
+	note?: string;
+	accent?: boolean;
+}
+
+const { label, note, accent = false } = Astro.props;
+---
+
+<div class:list={['panel', { accent }]}>
+	{
+		(label || note) && (
+			<div class="panel-label">
+				{label && <strong>{label}</strong>}
+				{note && <span>{note}</span>}
+			</div>
+		)
+	}
+	<div class="panel-body">
+		<slot />
+	</div>
+</div>
+
+<style>
+	.panel {
+		display: flex;
+		flex-direction: column;
+		min-width: 0;
+	}
+	.panel-label {
+		margin-bottom: 1.1rem;
+		font-family: var(--font-sans);
+		font-size: var(--text-small);
+		color: var(--color-muted);
+	}
+	.panel-label strong {
+		margin-right: 0.5em;
+		font-weight: 600;
+		color: var(--color-text-soft);
+	}
+	.accent .panel-label strong {
+		color: var(--color-accent);
+	}
+	.panel-body {
+		flex: 1;
+		padding: 1.2rem 1.3rem;
+		border-radius: 8px;
+		background: var(--color-panel);
+		font-family: var(--font-sans);
+		font-size: var(--text-note);
+		line-height: 1.6;
+		color: var(--color-text-soft);
+		overflow-wrap: anywhere;
+	}
+	.accent .panel-body {
+		background: var(--color-accent-soft);
+	}
+	.panel-body :global(p) {
+		margin: 0 0 0.8rem;
+		white-space: pre-line;
+	}
+	.panel-body :global(p:last-child) {
+		margin-bottom: 0;
+	}
+	.panel-body :global(strong) {
+		font-weight: 600;
+		color: var(--color-text);
+	}
+</style>

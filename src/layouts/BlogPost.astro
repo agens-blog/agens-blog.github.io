@@ -1,0 +1,267 @@
+---
+import type { MarkdownHeading } from 'astro';
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import BaseHead from '../components/BaseHead.astro';
+import Footer from '../components/Footer.astro';
+import FormattedDate from '../components/FormattedDate.astro';
+import Header from '../components/Header.astro';
+
+type Props = Omit<CollectionEntry<'blog'>['data'], 'pubDate' | 'toc'> & {
+	pubDate?: Date;
+	toc?: boolean;
+	headings?: MarkdownHeading[];
+};
+
+const {
+	title,
+	description,
+	pubDate,
+	updatedDate,
+	authors,
+	heroImage,
+	links = [],
+	toc = true,
+	headings = [],
+} = Astro.props;
+
+// Left table of contents: section headings only.
+const tocItems = toc ? headings.filter((h) => h.depth === 2 && h.slug !== 'footnote-label') : [];
+---
+
+<!doctype html>
+<html lang="en">
+	<head>
+		<BaseHead title={title} description={description} image={heroImage} />
+	</head>
+	<body>
+		<Header />
+		<main>
+			<div class="article-head">
+				<h1>{title}</h1>
+				{
+					(pubDate || authors) && (
+						<p class="meta">
+							{authors && <span>{authors.join(', ')}</span>}
+							{authors && pubDate && <span class="dot">·</span>}
+							{pubDate && <FormattedDate date={pubDate} />}
+							{updatedDate && (
+								<span class="updated">
+									(updated <FormattedDate date={updatedDate} />)
+								</span>
+							)}
+						</p>
+					)
+				}
+			</div>
+
+			{
+				heroImage && (
+					<div class="article-cover">
+						<div class="cover-frame">
+							<Image src={heroImage} alt="" width={1320} loading="eager" />
+						</div>
+					</div>
+				)
+			}
+
+			{
+				links.length > 0 && (
+					<div class="action-row">
+						{links.map((l) => (
+							<a
+								href={l.href}
+								class:list={['action', l.filled ? 'filled' : 'text']}
+								{...(l.href.startsWith('http') ? { target: '_blank', rel: 'noopener' } : {})}
+							>
+								{l.label}
+								{!l.filled && (
+									<svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true">
+										<path d="M6 3.5 10.5 8 6 12.5" fill="none" stroke="currentColor" stroke-width="1.6" />
+									</svg>
+								)}
+							</a>
+						))}
+					</div>
+				)
+			}
+
+			<div class="article-grid">
+				{
+					tocItems.length > 1 && (
+						<nav class="outline" aria-label="Contents">
+							{tocItems.map((h) => (
+								<a href={`#${h.slug}`} data-slug={h.slug}>
+									{h.text}
+								</a>
+							))}
+						</nav>
+					)
+				}
+				<article class="prose">
+					<slot />
+				</article>
+			</div>
+		</main>
+		<Footer />
+
+		<script>
+			// Highlight the TOC entry for the section currently being read.
+			const links = new Map(
+				[...document.querySelectorAll<HTMLAnchorElement>('.outline a')].map((a) => [a.dataset.slug, a]),
+			);
+			if (links.size) {
+				const sections = [...links.keys()]
+					.map((slug) => document.getElementById(slug!))
+					.filter((el): el is HTMLElement => !!el);
+				const update = () => {
+					let current = sections[0];
+					for (const s of sections) {
+						if (s.getBoundingClientRect().top < window.innerHeight * 0.3) current = s;
+					}
+					links.forEach((a, slug) => a.classList.toggle('active', slug === current?.id));
+				};
+				document.addEventListener('scroll', update, { passive: true });
+				update();
+			}
+		</script>
+	</body>
+</html>
+
+<style>
+	.article-head {
+		max-width: 720px;
+		margin: 2.6rem auto 0;
+		padding: 0 var(--gutter);
+		text-align: center;
+	}
+	h1 {
+		margin: 0;
+		font-family: var(--font-serif);
+		font-size: var(--text-title);
+		font-weight: 600;
+		line-height: 1.3;
+		letter-spacing: -0.01em;
+		text-wrap: balance;
+	}
+	.meta {
+		margin: 1rem 0 0;
+		font-family: var(--font-sans);
+		font-size: var(--text-small);
+		color: var(--color-muted);
+	}
+	.meta .dot {
+		margin: 0 0.4em;
+	}
+	.meta .updated {
+		margin-left: 0.4em;
+		color: var(--color-subtle);
+	}
+
+	.article-cover {
+		max-width: var(--measure);
+		margin: 2.2rem auto 0;
+		padding: 0 var(--gutter);
+	}
+	/* The background sits on the frame, not the image, so the dark-mode SVG filter leaves it alone. */
+	.cover-frame {
+		background: var(--color-cover);
+	}
+	.cover-frame :global(img) {
+		display: block;
+		width: 100%;
+	}
+
+	.action-row {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: center;
+		gap: 0.6rem 1.2rem;
+		margin: 2rem auto 0;
+		padding: 0 var(--gutter);
+		font-family: var(--font-sans);
+		font-size: var(--text-small);
+	}
+	.action {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.45em;
+		padding: 0.55rem 1.1rem;
+		border-radius: 999px;
+		color: var(--color-text-soft);
+		text-decoration: none;
+		transition: background 0.15s;
+	}
+	.action.filled {
+		background: var(--color-button);
+	}
+	.action.filled:hover {
+		background: var(--color-button-hover);
+	}
+	.action.text:hover {
+		background: var(--color-hover);
+	}
+	.action svg {
+		color: var(--color-subtle);
+	}
+
+	.article-grid {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) minmax(0, var(--measure)) minmax(0, 1fr);
+		align-items: start;
+		margin-top: 3rem;
+	}
+	.article-grid .prose {
+		grid-column: 2;
+		width: 100%;
+	}
+	.outline {
+		grid-column: 1;
+		justify-self: end;
+		position: sticky;
+		top: 2rem;
+		display: flex;
+		flex-direction: column;
+		gap: 0.55rem;
+		width: 180px;
+		margin-right: 2.5rem;
+		padding-left: 0.9rem;
+		font-family: var(--font-sans);
+		font-size: var(--text-xs);
+		line-height: 1.35;
+	}
+	.outline a {
+		position: relative;
+		color: var(--color-muted);
+		text-decoration: none;
+		transition: color 0.15s;
+	}
+	.outline a:hover,
+	.outline a.active {
+		color: var(--color-text);
+	}
+	.outline a.active::before {
+		content: '';
+		position: absolute;
+		left: -0.85rem;
+		top: 0.55em;
+		width: 4px;
+		height: 4px;
+		border-radius: 50%;
+		background: var(--color-subtle);
+	}
+
+	@media (max-width: 640px) {
+		.article-cover {
+			padding: 0;
+		}
+	}
+	@media (max-width: 1200px) {
+		.outline {
+			display: none;
+		}
+		.article-grid {
+			display: block;
+		}
+	}
+</style>

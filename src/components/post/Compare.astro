@@ -1,0 +1,40 @@
+---
+/**
+ * Side-by-side panels with one numbered caption:
+ *
+ * <Compare caption="...">
+ *   <Panel label="Before" note="verbose">...</Panel>
+ *   <Panel label="After" note="compressed" accent>...</Panel>
+ * </Compare>
+ *
+ * Panels stack vertically on narrow screens.
+ */
+interface Props {
+	caption?: string;
+	bleed?: boolean;
+}
+
+const { caption, bleed = false } = Astro.props;
+const hasCaption = Boolean(caption) || Astro.slots.has('caption');
+---
+
+<figure class:list={['figure', 'compare', { bleed }]}>
+	<div class="compare-grid">
+		<slot />
+	</div>
+	{
+		hasCaption && (
+			<figcaption class="numbered">
+				<slot name="caption">{caption}</slot>
+			</figcaption>
+		)
+	}
+</figure>
+
+<style>
+	.compare-grid {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+		gap: 1.4rem 1.2rem;
+	}
+</style>

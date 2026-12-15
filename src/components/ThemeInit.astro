@@ -1,0 +1,25 @@
+---
+// The light/dark theme, set on <html data-theme> before first paint so dark-mode readers never see a white
+// flash: the reader's choice (saved by the toggle in Header.astro) or else the system setting, followed live.
+// Used in every page's <head>: BaseHead.astro, and ProjectPage.astro for the project pages.
+---
+
+<script is:inline>
+	(() => {
+		const root = document.documentElement;
+		const system = window.matchMedia('(prefers-color-scheme: dark)');
+		const saved = () => {
+			try {
+				return localStorage.getItem('theme');
+			} catch {
+				return null;
+			}
+		};
+		root.dataset.theme = saved() ?? (system.matches ? 'dark' : 'light');
+		system.addEventListener('change', (e) => {
+			if (!saved()) root.dataset.theme = e.matches ? 'dark' : 'light';
+		});
+	})();
+</script>
+<meta name="theme-color" content="#fffefc" media="(prefers-color-scheme: light)" />
+<meta name="theme-color" content="#181716" media="(prefers-color-scheme: dark)" />

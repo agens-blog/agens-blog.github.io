@@ -1,0 +1,103 @@
+---
+/**
+ * A project page kept in its original design, under the site header.
+ *
+ * `html` is the page's whole original document (src/projects/<post>.html, copied unchanged from the project
+ * site); its figures, fonts, and scripts sit in public/ at `base`, the page's own URL, and a <base> element makes
+ * the page's relative links resolve there. `links` rewrites hrefs that pointed elsewhere on the old project site.
+ * The page keeps its own <head> (title, meta, styles) and <body> (with its scripts); this adds the theme script,
+ * the site header, and a dark palette for the page's own colour variables. Anything passed as children goes at
+ * the top of the page, below the site header (say, a button to another version of the project).
+ */
+import '@fontsource-variable/inter';
+import '../styles/tokens.css';
+import Header from '../components/Header.astro';
+import ThemeInit from '../components/ThemeInit.astro';
+import { SITE_TITLE } from '../consts';
+
+interface Props {
+	html: string;
+	base: string;
+	links?: Record<string, string>;
+}
+
+const { html, base, links = {} } = Astro.props;
+const part = (tag: string) => html.match(new RegExp(`<${tag}>([\\s\\S]*)</${tag}>`))?.[1] ?? '';
+let body = part('body');
+for (const [from, to] of Object.entries(links)) body = body.replaceAll(`href="${from}"`, `href="${to}"`);
+---
+
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<base href={base} />
+		<ThemeInit />
+		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+		<link rel="icon" href="/favicon.ico" />
+		<link rel="alternate" type="application/rss+xml" title={SITE_TITLE} href={new URL('rss.xml', Astro.site)} />
+		<link rel="canonical" href={new URL(base, Astro.site)} />
+		<Fragment set:html={part('head')} />
+	</head>
+	<body>
+		<Header />
+		<div class="project-page"><slot /><Fragment set:html={body} /></div>
+	</body>
+</html>
+
+<style is:global>
+	/* The page's absolutely placed parts (the 1.5 page's corner button) sit below the site header. */
+	.project-page {
+		position: relative;
+	}
+
+	/* Dark theme for the project pages' own colour variables (--page, --surface, --ink, …) and the few
+	   colours they set directly. Figures keep the light palette, on a white card of their own here (the
+	   pages themselves have none): their charts and diagrams, with no background of their own, are drawn
+	   for a light page. */
+	:root[data-theme='dark'] {
+		--page: #181716;
+		--surface: #23211e;
+		--ink: #ece8e2;
+		--ink-2: #cfc9c1;
+		--muted: #a39d95;
+		--border: rgba(236, 232, 226, 0.14);
+		--accent: #82b3ef;
+		--code: #23211e;
+	}
+	:root[data-theme='dark'] .btn {
+		background: #ece8e2;
+		color: #181716;
+	}
+	:root[data-theme='dark'] .btn:hover,
+	:root[data-theme='dark'] .btn:focus-visible {
+		background: var(--accent);
+		color: #181716;
+	}
+	:root[data-theme='dark'] .tagline,
+	:root[data-theme='dark'] .statement {
+		border-color: rgba(236, 232, 226, 0.25);
+	}
+	:root[data-theme='dark'] .lead-lines a {
+		border-color: rgba(236, 232, 226, 0.3);
+	}
+	:root[data-theme='dark'] .lead-lines a:hover,
+	:root[data-theme='dark'] .lead-lines a:focus-visible {
+		box-shadow:
+			0 2px 6px rgba(0, 0, 0, 0.3),
+			0 10px 28px rgba(0, 0, 0, 0.4);
+	}
+	:root[data-theme='dark'] figure {
+		--surface: #fff;
+		--ink: #111;
+		--ink-2: #4a4944;
+		--muted: #77756f;
+		--border: rgba(17, 17, 17, 0.12);
+		--accent: #256abf;
+		color: var(--ink);
+		color-scheme: light;
+		background: var(--surface);
+		border-radius: 16px;
+		padding: clamp(12px, 2.4vw, 26px);
+	}
+</style>

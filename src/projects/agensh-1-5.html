@@ -1,0 +1,520 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Agensh 1.5: Advancing the Cost-Performance Pareto Frontier with Multi-Agent Intelligence</title>
+<meta name="description" content="Agensh 1.5 is our latest scalable, self-organized multi-agent harness. It pushes the cost-performance Pareto frontier at scale and makes two major updates to Agensh 1.0: a self-organized agent lifecycle and a revised rationale for agent coordination.">
+<meta property="og:title" content="Agensh 1.5: Advancing the Cost-Performance Pareto Frontier with Multi-Agent Intelligence">
+<meta property="og:description" content="Our latest scalable, self-organized multi-agent harness, pushing the cost-performance Pareto frontier at scale.">
+<meta property="og:image" content="figures/infrastructure.svg">
+<link rel="preload" href="fonts/lora-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/lora-latin-italic.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+/* Lora (SIL OFL 1.1, see fonts/OFL.txt), Latin subset; variable weight 400-700. */
+@font-face { font-family:"Lora"; font-style:normal; font-weight:400 700; font-display:swap; src:url(fonts/lora-latin.woff2) format("woff2");
+  unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+@font-face { font-family:"Lora"; font-style:italic; font-weight:400 700; font-display:swap; src:url(fonts/lora-latin-italic.woff2) format("woff2");
+  unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+:root {
+  --page:#fbfbf9; --surface:#fff; --ink:#111; --ink-2:#4a4944; --muted:#77756f;
+  --border:rgba(17,17,17,.12); --accent:#256abf; --code:#f6f6f3;
+}
+* { box-sizing:border-box; }
+/* The page never scrolls sideways (the opening sentences slide in from beyond the edges). */
+html { scroll-behavior:smooth; overflow-x:clip; }
+body { margin:0; background:var(--page); color:var(--ink);
+  font-family:system-ui,-apple-system,"Segoe UI",sans-serif; line-height:1.6; -webkit-font-smoothing:antialiased; }
+a { color:var(--accent); }
+.wrap { width:min(1040px,100%); margin:auto; padding:0 clamp(16px,4vw,32px); }
+header.hero { text-align:center; padding:64px 0 28px; }
+h1 { font-size:clamp(30px,4.6vw,50px); line-height:1.1; letter-spacing:-.03em; margin:0 auto 22px; max-width:960px; text-wrap:balance; }
+h1 .name { color:var(--accent); white-space:nowrap; }
+.authors { font-size:17px; margin:0 0 4px; }
+.authors span { white-space:nowrap; margin:0 .42em; }
+.authors sup { color:var(--muted); font-size:.7em; }
+@media (max-width:720px) { .authors br { display:none; } }
+.affil { color:var(--ink-2); margin:4px 0 2px; }
+.notes { color:var(--muted); font-size:13px; margin:0; }
+.links { display:flex; gap:12px; justify-content:center; flex-wrap:wrap; margin:26px 0 0; }
+.btn { display:inline-flex; align-items:center; gap:8px; padding:10px 20px; border-radius:999px;
+  background:#111; color:#fff; text-decoration:none; font-weight:650; font-size:15px; }
+.btn:hover,.btn:focus-visible { background:var(--accent); }
+.btn svg { width:16px; height:16px; fill:currentColor; }
+.btn.corner { position:absolute; top:16px; left:clamp(16px,4vw,32px); z-index:1; }
+@media (max-width:640px) { header.hero { padding-top:80px; } }
+/* A section's one-sentence finding: serif italic under a rule, on one line where the window allows (it may be wider than .wrap). */
+.statement { width:max-content; max-width:calc(100vw - 32px); position:relative; left:50%; transform:translateX(-50%);
+  margin:0 0 56px; padding:12px 24px 0; border-top:1px solid rgba(17,17,17,.25); color:var(--ink-2);
+  font-family:Georgia,"Times New Roman",serif; font-style:italic; font-size:19px; line-height:1.45; text-align:center; text-wrap:balance; }
+/* The method section's title, in a statement's font, between a rule above and one below, with a section title's room
+   around it. */
+.statement.title { padding:12px 24px; border-bottom:1px solid rgba(17,17,17,.25); margin:64px 0 56px; }
+.nowrap { white-space:nowrap; }
+/* The release line before the references: centred, in the font of a section's statement (serif italic, larger than
+   the text), with room around it. */
+.release { padding:40px 0 0; }   /* the References title below brings its own room */
+.release p { margin:0; text-align:center; font-family:Georgia,"Times New Roman",serif; font-style:italic; font-size:19px;
+  line-height:1.45; color:var(--ink-2); overflow-wrap:anywhere; }
+section { padding:36px 0; }
+/* A section's title. Sections have no vertical padding (.wrap), so its top margin is the room after the section before. */
+h2 { font-size:26px; letter-spacing:-.02em; margin:64px 0 40px; text-align:center; }
+/* A title with a statement under it: the two (and the rule between) are one title, so they stay close, and the room
+   comes after the statement (the user's request, 2026-12-14). */
+h2:has(+ .statement) { margin-bottom:14px; }
+.lead { font-size:18px; text-align:center; color:var(--ink-2); max-width:820px; margin:0 auto 28px; }
+/* One left-aligned sentence per line, every other one indented; the block is centered and may be wider than .wrap.
+   Each sentence links to its section: it carries a bar on the side it enters from and lifts into a card on hover.
+   Indented sentences reach the block's right edge, so their bars line up there. */
+.lead-lines { width:max-content; max-width:calc(100vw - 32px); position:relative; left:50%; transform:translateX(-50%);
+  margin-left:0; margin-right:0;   /* .lead's auto margins would add to the shift when the block is narrower than .wrap */
+  text-align:left; font-family:Lora,"Palatino Linotype","Book Antiqua",Palatino,Georgia,serif; }
+.lead-lines a { display:block; width:fit-content; margin:0 0 .45em; padding:.3em .9em; color:inherit; text-decoration:none;
+  border-left:3px solid rgba(17,17,17,.3); border-radius:0 8px 8px 0;
+  transition:transform .2s ease, box-shadow .2s ease, background-color .2s ease;
+  animation:enter-left .8s cubic-bezier(.2,.7,.2,1) backwards; }
+.lead-lines a.indent { width:auto; margin-left:2em; border-left:0; border-right:3px solid rgba(17,17,17,.3);
+  border-radius:8px 0 0 8px; animation-name:enter-right; }
+.lead-lines a:last-child { margin-bottom:0; }
+/* Clicks and taps draw no focus ring or tap highlight (browsers may tint these with the system accent color);
+   keyboard focus shows the same card as hover. */
+.lead-lines a { -webkit-tap-highlight-color:transparent; }
+.lead-lines a:focus { outline:none; }
+.lead-lines a:hover,.lead-lines a:focus-visible { background:var(--surface); outline:none; transform:translateY(-2px);
+  box-shadow:0 2px 6px rgba(17,17,17,.06),0 10px 28px rgba(17,17,17,.12); }
+.lead-lines a:nth-child(1) { animation-delay:.15s; }
+.lead-lines a:nth-child(2) { animation-delay:.45s; }
+.lead-lines a:nth-child(3) { animation-delay:.75s; }
+.lead-lines a:nth-child(4) { animation-delay:1.05s; }
+@keyframes enter-left { from { opacity:0; transform:translateX(-3em); } }
+@keyframes enter-right { from { opacity:0; transform:translateX(3em); } }
+@media (prefers-reduced-motion: reduce) { .lead-lines a { animation:none; } }
+@media (max-width:1080px) { .lead-lines { width:auto; max-width:820px; left:auto; transform:none; margin-left:auto; margin-right:auto; } }
+@media (max-width:640px) { .lead-lines a.indent { margin-left:1em; } }
+figure { margin:0 auto 40px; }   /* no card around a figure (the user's request, 2026-12-14) */
+figure img { display:block; width:100%; height:auto; margin:auto; }
+figure img[hidden] { display:none; }
+/* Figure 5 is inline SVG (see inline_svg_figures.py), so that its text can be selected. */
+svg.figsvg { display:block; width:100%; height:auto; margin:auto; }
+/* An animated figure's header: tabs choose the panel shown (one per model and effort); Replay replays it. The chart
+   follows right under it (the user's request, 2026-12-14). */
+.fig-head { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; margin:0; }
+.tabs { display:flex; flex-wrap:wrap; gap:8px; }
+.tab { border:1px solid var(--border); background:var(--surface); color:var(--ink-2); border-radius:999px; padding:6px 14px;
+  font:inherit; font-size:14px; font-weight:600; cursor:pointer; }
+.tab:hover { color:var(--ink); border-color:rgba(17,17,17,.3); }
+.tab[aria-selected="true"] { background:#111; border-color:#111; color:#fff; }
+@media (max-width:640px) { .tabs { gap:6px; } .tab { font-size:12px; padding:5px 9px; } }
+.replay-btn,.copy-btn { border:1px solid var(--border); background:var(--surface);
+  color:var(--ink-2); border-radius:999px; padding:4px 12px; font:inherit; font-size:13px; cursor:pointer; }
+.replay-btn { margin-left:auto; background:none; }   /* an outline only, no white fill (the user's request, 2026-12-14) */
+.replay-btn:hover,.replay-btn:focus-visible,.copy-btn:hover,.copy-btn:focus-visible { color:#fff; background:var(--accent); border-color:var(--accent); }
+/* Figure 4: two animated figures side by side in one card, each with its own tabs and Replay, over one caption;
+   stacked on narrow screens. Each spans two rows of the card's grid (a subgrid), its tabs and its chart, so that the
+   charts line up even where one row of tabs wraps; the tabs are a little smaller here, so that they seldom do. */
+.pair { display:grid; grid-template-columns:1fr 1fr; column-gap:clamp(14px,2.6vw,30px); align-items:start; }
+.pair > .anim-figure { display:grid; grid-template-rows:subgrid; grid-row:span 2; }
+.pair > figcaption, .pair > details { grid-column:1 / -1; }
+.pair .fig-head { align-self:start; }
+.pair .tab { font-size:12.5px; padding:5px 10px; }
+.pair .replay-btn { font-size:12.5px; padding:4px 10px; }
+@media (max-width:760px) { .pair { grid-template-columns:1fr; } .pair > .anim-figure + .anim-figure { margin-top:22px; } }
+/* A played figure is its animated SVG, inline. Once the animation ends, hovering a curve dims the others and names it;
+   hovering a dot also gives its value. Transparent hit shapes (.hits) sit over the curves and dots. */
+.panel { position:relative; }
+svg.agf { display:block; width:100%; height:auto; margin:auto; }
+svg.agf [data-s] { transition:opacity .2s; }
+svg.agf .dim { opacity:.12; }
+/* Figures 1 to 3: a hovered curve's faded (off-frontier) dots take their full colour, --c0, back, and its vanished lines
+   return; the lines stay gone when another curve dims them. Where the hovered curve runs along the golden frontier
+   curve, the gold gives way (class give), so the curve's colour shows. */
+svg.agf .hot.settle-fill use { fill:var(--c0) !important; }
+svg.agf .hot.settle-stroke use { stroke:var(--c0) !important; }
+svg.agf .hot.vanish { opacity:1; }
+svg.agf .dim.vanish { opacity:0; }
+svg.agf [data-o] { transition:opacity .2s; }
+svg.agf .give { opacity:0; }
+svg.agf .pf { transition:opacity .2s; }
+svg.agf .hits * { pointer-events:none; }
+svg.agf .hits path { fill:none; stroke:transparent; stroke-width:10px; }
+svg.agf .hits circle { fill:transparent; }
+svg.agf.live .hits path { pointer-events:stroke; }
+svg.agf.live .hits circle { pointer-events:all; }
+.chart-tip { position:absolute; z-index:2; pointer-events:none; display:flex; align-items:center; gap:8px; padding:5px 8px;
+  background:var(--surface); border:1px solid var(--border); border-radius:8px; box-shadow:0 4px 14px rgba(17,17,17,.12);
+  color:var(--ink); font-size:13px; white-space:nowrap; }
+.chart-tip[hidden] { display:none; }
+svg.agf .end-labels { pointer-events:none; }
+svg.agf .end-labels text { font-family:system-ui,-apple-system,"Segoe UI",sans-serif; font-weight:650;
+  paint-order:stroke; stroke:#fff; stroke-linejoin:round; }
+figcaption { color:var(--ink-2); font-size:14.5px; margin-top:14px; }
+figcaption b { color:var(--ink); }
+/* A table in a figure card: rules above and below the header and below the last row; caption below, as for figures. */
+.compare { width:100%; border-collapse:collapse; font-size:14.5px; line-height:1.5; color:var(--ink-2); }
+.compare th,.compare td { text-align:left; vertical-align:top; padding:9px 12px; }
+.compare thead th { color:var(--ink); font-weight:650; border-top:1.5px solid rgba(17,17,17,.55); border-bottom:1px solid rgba(17,17,17,.55); }
+.compare tbody th { color:var(--ink); font-weight:600; white-space:nowrap; }
+@media (min-width:1040px) { .compare td { white-space:nowrap; } }
+.compare + figcaption { text-align:center; }   /* one line per cell where the card is wide enough */
+.compare tbody tr + tr > * { border-top:1px solid var(--border); }
+.compare tbody tr:last-child > * { border-bottom:1.5px solid rgba(17,17,17,.55); }
+@media (max-width:640px) { .compare { font-size:13px; } .compare th,.compare td { padding:7px 5px; } .compare tbody th { white-space:normal; } }
+.tasks { margin-top:12px; color:var(--ink-2); font-size:14px; }
+.tasks summary { cursor:pointer; color:var(--accent); }
+.tasks ul { columns:2 260px; column-gap:32px; margin:8px 0 0; padding-left:1.2em; font-size:13px; line-height:1.7; }
+.prose { max-width:820px; margin:0 auto 34px; }
+.prose h3 { font-size:19px; letter-spacing:-.01em; margin:30px 0 8px; }
+.prose h3:first-child { margin-top:0; }
+.prose p { color:var(--ink-2); font-size:16.5px; margin:0 0 14px; }
+/* The citation, in a code box that scrolls past five lines, with a Copy button at its top right (see page.js),
+   clear of the scroll bar; the button keeps its place as the text scrolls under it. */
+.code-box { position:relative; max-width:820px; margin:0 auto; }
+pre { margin:0; max-height:120px; background:var(--code); border:1px solid var(--border); border-radius:12px;
+  padding:16px 20px; overflow:auto; font-size:13px; line-height:1.5;
+  scrollbar-width:thin; scrollbar-color:color-mix(in srgb, var(--ink) 30%, transparent) transparent; }
+.copy-btn { position:absolute; top:10px; right:20px; display:inline-flex; align-items:center; gap:5px; }
+.copy-btn svg { width:13px; height:13px; fill:none; stroke:currentColor; stroke-width:1.4; }
+footer { color:var(--muted); font-size:13px; text-align:center; padding:28px 0 40px; }
+/* Numbered references, cited in the text as [n] links. */
+.refs { max-width:820px; margin:0 auto; padding:0; list-style:none; counter-reset:ref; color:var(--ink-2); font-size:14.5px; }
+.refs li { counter-increment:ref; position:relative; padding-left:2.4em; margin:0 0 10px; }
+.refs li::before { content:"[" counter(ref) "]"; position:absolute; left:0; color:var(--muted); }
+.cite { text-decoration:none; }
+</style>
+</head>
+<body>
+<a class="btn corner" href="../">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20z"/></svg>
+  Agensh 1.0</a>
+<header class="hero wrap" id="top">
+  <h1><span class="name">Agensh 1.5</span>: Advancing the <span class="nowrap">Cost-Performance</span> Pareto Frontier with <span class="nowrap">Multi-Agent</span> Intelligence</h1>
+  <p class="authors">
+    <span>Ting Song<sup>*</sup></span> <span>Zhihao Zhan<sup>*</sup></span> <span>Li Dong<sup>†</sup></span> <span>Shundi Wu</span> <span>Maoquan Wang</span> <span>Hanze Dong</span><br>
+    <span>Xinxing Xu</span> <span>Shaohan Huang</span> <span>Rao Fu</span> <span>Shengyu Fu</span> <span>Yan Xia<sup>†</sup></span> <span>Furu Wei<sup>†</sup></span>
+  </p>
+  <p class="affil">Microsoft Research &amp; Code|AI</p>
+  <p class="notes"><sup>*</sup>Equal contribution &nbsp; <sup>†</sup>Corresponding authors</p>
+  <nav class="links">
+    <!-- TODO: X (Twitter) button once posted; markup as on the Agensh 1.0 page. -->
+    <a class="btn" href="https://github.com/microsoft/Agensh" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .3a12 12 0 0 0-3.8 23.38c.6.12.83-.26.83-.57l-.02-2.04c-3.34.72-4.04-1.61-4.04-1.61-.55-1.39-1.34-1.76-1.34-1.76-1.09-.74.08-.73.08-.73 1.2.09 1.84 1.24 1.84 1.24 1.07 1.83 2.8 1.3 3.49 1 .1-.78.42-1.31.76-1.6-2.66-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.14-.3-.54-1.52.1-3.18 0 0 1-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.28-1.55 3.29-1.23 3.29-1.23.64 1.66.24 2.88.12 3.18a4.65 4.65 0 0 1 1.23 3.22c0 4.61-2.8 5.62-5.48 5.92.43.37.81 1.1.81 2.22l-.01 3.29c0 .32.22.7.82.58A12 12 0 0 0 12 .3"/></svg>
+      Code</a>
+  </nav>
+</header>
+
+<main>
+  <section class="wrap" id="intro">
+    <p class="lead lead-lines">
+      <a href="#top">Releasing Agensh 1.5, our latest <i>scalable, self-organized</i> multi-agent harness.</a>
+      <a class="indent" href="#pareto">Our most exciting finding is that Agensh 1.5 <b>pushes the cost-performance Pareto frontier at scale</b>.</a>
+      <a href="#method">Two major updates based on Agensh 1.0: self-organized lifecycle and peer co-organization via suggestions.</a>
+      <a class="indent" href="#comparison">On the hardest tasks of ProgramBench and DeepSWE, Agensh 1.5 generally outperforms Agensh 1.0.</a></p>
+    <!-- TODO: KPI row (as on the Agensh 1.0 page) once the experiments finish. -->
+  </section>
+
+  <section class="wrap" id="pareto">
+    <h2>Advancing Cost-Performance Pareto Frontier at Scale</h2>
+    <p class="statement">Under a controlled budget, Agensh 1.5 improves the cost-performance Pareto frontier with multi-agent intelligence.</p>
+    <figure class="anim-figure">
+      <div class="fig-head">
+        <button class="replay-btn" type="button" aria-label="Replay Figure 1 animation">↻ Replay</button>
+      </div>
+      <div class="panel">
+        <img src="figures/pareto-shared.svg?v=e05dc749ea53" data-src="figures/pareto-shared-animated.svg?v=4b4aa452bf14" data-js="figures/pareto-shared-animated.js?v=c49985b6f898" data-figure="pareto-shared" alt="Six panels of test-pass rate against token budget (log scale) for Agensh 1.5 with Claude Opus 5.5 (tiny Claude logos) and GPT 6.1 Sol (tiny OpenAI logos), 1 and 16 agents each, at each sixth of a 96 agent-hour budget: the mean over the five hardest ProgramBench tasks, then FFmpeg, gromacs, pandoc, PHP-src, and ctags. In each, a green curve, labelled 16 agents, connects the Pareto frontier of the 16-agent checkpoints from both models, over a light gray curve, labelled 1 agent, through the Pareto frontier of the single-agent checkpoints, with the area under it and to its right shaded light gray; each dot keeps its model's color, and the dots off both curves are faded." width="900" height="496" loading="lazy">
+      </div>
+      <figcaption><b>Figure 1.</b> 16 agents performance (green), compared with single agent cost-performance Pareto frontier (gray), calculated
+        from token budget and test-pass rate on the five hardest ProgramBench <a class="cite" href="#ref-programbench">[2]</a> tasks, with
+        Claude Opus 5.5 and GPT 6.1 Sol agents.</figcaption>
+    </figure>
+    <figure class="anim-figure">
+      <div class="fig-head">
+        <button class="replay-btn" type="button" aria-label="Replay Figure 2 animation">↻ Replay</button>
+      </div>
+      <div class="panel">
+        <img src="figures/pareto-mean.svg?v=9a0d920d5c08" data-src="figures/pareto-mean-animated.svg?v=391cd146d7bc" data-js="figures/pareto-mean-animated.js?v=78e0552ae8ff" data-figure="pareto-mean" alt="Two panels of mean test-pass rate over the five hardest ProgramBench tasks against token budget (log scale) for Agensh 1.5 with 1 and 16 agents, at each sixth of a 96 agent-hour budget: GPT 6.1 Sol on the left, Claude Opus 5.5 on the right. In each, a green curve, labelled 16 agents, connects the model's Pareto frontier of its 16-agent checkpoints, over a light gray curve, labelled 1 agent, through its single agent's checkpoints; the other 16-agent dots are faded." width="900" height="310" loading="lazy">
+      </div>
+      <figcaption><b>Figure 2.</b> 16 agents average performance by model, compared with single agent cost-performance Pareto frontier.</figcaption>
+    </figure>
+    <div class="prose">
+      <p><a href="../">Agensh 1.0</a> <a class="cite" href="#ref-agensh">[1]</a> showed that multi-agent scaling represents a new dimension
+        of test-time scaling, which scales collective intelligence with parallel compute. <b>Agensh 1.5 further shows that scaling multi-agent
+        systems advances the cost-performance Pareto frontier.</b> On complex long-horizon tasks, multi-agent systems are faster, stronger, and
+        even more economical.</p>
+      <p>We evaluate on the five hardest ProgramBench <a class="cite" href="#ref-programbench">[2]</a> tasks (<code>FFmpeg</code>,
+        <code>gromacs</code>, <code>pandoc</code>, <code>PHP-src</code>, <code>ctags</code>) with Claude Opus 5.5 (xhigh, Claude Code
+        harness) and GPT 6.1 Sol (high, Codex harness), each running a single agent or a team of 16 agents. Every run gets the same 96 agent-hours (1 agent for 96h,
+        16 agents for 6h), and we calculate the cost-performance Pareto frontiers based on the test-pass rate and the token budget spent at each one-sixth agent-hour checkpoint (every 16h for
+        1 agent, 1h for 16 agents).</p>
+      <p>Across the five hardest ProgramBench tasks, the multi-agent Pareto frontier generally sits above the single agent, often by a wide
+        margin. Averaged over the five tasks, the picture is even clearer: apart from the single agent's first checkpoints, every point on the
+        frontier is a team of 16 agents. While pushing frontier intelligence, multi-agent systems lower both the time and cost of reaching a given performance.</p>
+    </div>
+    <figure class="anim-figure">
+      <div class="fig-head">
+        <button class="replay-btn" type="button" aria-label="Replay Figure 3 animation">↻ Replay</button>
+      </div>
+      <div class="panel">
+        <img src="figures/pareto-time.svg?v=1fbd7361511c" data-src="figures/pareto-time-animated.svg?v=9eb01128e875" data-js="figures/pareto-time-animated.js?v=d92b000b68bc" data-figure="pareto-time" alt="Two panels of mean test-pass rate over the five hardest ProgramBench tasks against wall time (hours, linear scale) for Agensh 1.5 with 1 and 16 agents, at each sixth of a 96 agent-hour budget: GPT 6.1 Sol on the left, Claude Opus 5.5 on the right. In each, a green curve, labelled 16 agents, connects the model's time-performance Pareto frontier of its 16-agent checkpoints, from 1 to 6 hours, left of a gray curve, labelled 1 agent, through its single agent's checkpoints, from 16 to 96 hours, with the area under it shaded." width="900" height="310" loading="lazy">
+      </div>
+      <figcaption><b>Figure 3.</b> 16 agents average performance by model, compared with single agent time-performance Pareto frontier.</figcaption>
+    </figure>
+  </section>
+
+  <section class="wrap" id="comparison">
+    <h2>Comparing Agensh 1.5 and Agensh 1.0</h2>
+    <p class="statement">Agensh 1.5 generally improves performance.</p>
+    <figure class="pair">
+      <div class="anim-figure">
+        <div class="fig-head">
+          <div class="tabs" role="tablist" aria-label="Model and reasoning effort">
+            <button class="tab" type="button" role="tab" id="tab-pb16-opus" aria-controls="panel-pb16-opus" aria-selected="false" tabindex="-1">Claude Opus 5.5 (xhigh)</button>
+            <button class="tab" type="button" role="tab" id="tab-pb16-gpt" aria-controls="panel-pb16-gpt" aria-selected="true">GPT 6.1 Sol (high)</button>
+          </div>
+          <button class="replay-btn" type="button" aria-label="Replay the ProgramBench animation of Figure 4">↻ Replay</button>
+        </div>
+        <div class="panel" role="tabpanel" id="panel-pb16-opus" aria-labelledby="tab-pb16-opus" hidden>
+          <img src="figures/pb16-opus.svg?v=005079e9534c" data-src="figures/pb16-opus-animated.svg?v=b6b0c6833bab" data-js="figures/pb16-opus-animated.js?v=ec47a128590a" data-figure="pb16-opus" alt="Mean test-pass rate over the five hardest ProgramBench tasks against the mean token budget spent per task (log scale), at each hour of a 6h run with 16 agents, for Agensh 1.5 and Agensh 1.0 with Claude Opus 5.5. From 1h to 6h, Agensh 1.5 reaches 30.9%, 64.1%, 70.6%, 73.0%, 75.0%, and 75.7% at $273, $793, $1,156, $1,472, $1,848, and $2,140 per task; Agensh 1.0 reaches 46.6%, 65.8%, 68.0%, 70.4%, 71.4%, and 75.0% at $377, $932, $1,368, $1,761, $2,163, and $2,542 per task." width="450" height="389" loading="lazy">
+        </div>
+        <div class="panel" role="tabpanel" id="panel-pb16-gpt" aria-labelledby="tab-pb16-gpt">
+          <img src="figures/pb16-gpt.svg?v=5f62297e1966" data-src="figures/pb16-gpt-animated.svg?v=7cbf80366fbe" data-js="figures/pb16-gpt-animated.js?v=b33bebcecf0d" data-figure="pb16-gpt" alt="Mean test-pass rate over the five hardest ProgramBench tasks against the mean token budget spent per task (log scale), at each hour of a 6h run with 16 agents, for Agensh 1.5 and Agensh 1.0 with GPT 6.1 Sol. From 1h to 6h, Agensh 1.5 reaches 38.0%, 42.8%, 49.1%, 51.4%, 52.4%, and 53.1% at $94, $205, $322, $443, $566, and $670 per task; Agensh 1.0 reaches 38.1%, 41.8%, 42.5%, 43.4%, 43.7%, and 43.9% at $73, $141, $206, $275, $343, and $408 per task." width="450" height="389">
+        </div>
+      </div>
+      <div class="anim-figure">
+        <div class="fig-head">
+          <div class="tabs" role="tablist" aria-label="Model and reasoning effort">
+            <button class="tab" type="button" role="tab" id="tab-deepswe-opus" aria-controls="panel-deepswe-opus" aria-selected="true">Claude Opus 5.5 (xhigh)</button>
+          </div>
+          <button class="replay-btn" type="button" aria-label="Replay the DeepSWE animation of Figure 4">↻ Replay</button>
+        </div>
+        <div class="panel" role="tabpanel" id="panel-deepswe-opus" aria-labelledby="tab-deepswe-opus">
+          <img src="figures/deepswe.svg?v=97385b8e681f" data-src="figures/deepswe-animated.svg?v=7c071e8fce01" data-js="figures/deepswe-animated.js?v=6115b769d713" data-figure="deepswe" alt="Pass rate over the 20 hardest DeepSWE tasks against token budget (log scale) for Agensh 1.5 and Agensh 1.0 with Claude Opus 5.5 and 1, 2, 4, and 8 agents. Agensh 1.5 reaches 31.7%, 35.0%, 36.7%, and 43.3% at $10.54, $22.28, $41.70, and $72.39 per task; Agensh 1.0 reaches 26.7%, 35.0%, 28.3%, and 33.3% at $7.86, $14.94, $30.37, and $62.99 per task." width="450" height="389" loading="lazy">
+        </div>
+      </div>
+      <figcaption><b>Figure 4.</b> Agensh 1.5 generally outperforms Agensh 1.0 on the five hardest ProgramBench
+        <a class="cite" href="#ref-programbench">[2]</a> tasks and the 20 hardest DeepSWE <a class="cite" href="#ref-deepswe">[3]</a>
+        tasks.</figcaption>
+      <details class="tasks">
+        <summary>The 20 hardest DeepSWE tasks</summary>
+        <ul>
+          <li><code>vulture-persistent-analysis-cache</code></li>
+          <li><code>koota-query-predicates</code></li>
+          <li><code>happy-dom-deterministic-intersectionobserver</code></li>
+          <li><code>awilix-async-container-initialization</code></li>
+          <li><code>ink-grid-box-layout</code></li>
+          <li><code>obsidian-linter-link-format-conversion</code></li>
+          <li><code>oxvg-structural-selector-preservation</code></li>
+          <li><code>koota-pair-relation-tracking</code></li>
+          <li><code>testem-bail-on-test-failure</code></li>
+          <li><code>prometheus-transactional-reload-status</code></li>
+          <li><code>meriyah-explicit-resource-declarations</code></li>
+          <li><code>pest-character-class-coalescing</code></li>
+          <li><code>helm-array-merge-strategies</code></li>
+          <li><code>sqlfmt-create-table-ddl-formatting</code></li>
+          <li><code>effect-sse-httpapi-streaming</code></li>
+          <li><code>updo-policy-alerting</code></li>
+          <li><code>termenv-preserve-ansi-resets</code></li>
+          <li><code>bandit-structured-nosec-directives</code></li>
+          <li><code>gql-incremental-graphql-delivery</code></li>
+          <li><code>obsidian-linter-auto-table-of-contents</code></li>
+        </ul>
+      </details>
+    </figure>
+    <div class="prose">
+      <p><b>Agensh 1.5 generally outperforms Agensh 1.0 on both ProgramBench and DeepSWE.</b> On the
+        five hardest ProgramBench tasks, both versions run 16 agents for 6h with Claude Opus 5.5 (xhigh, Claude Code harness) or GPT 6.1 Sol
+        (high, Codex harness), and each dot marks the mean test-pass rate and the mean token budget spent per task at each hour. With GPT 6.1 Sol, at the same token budget Agensh 1.5 reaches higher pass rates starting from $200. With Claude Opus 5.5, Agensh 1.0 starts faster, but from the third hour
+        on Agensh 1.5 reaches higher pass rates at lower cost, finishing at 75.7% ($2,140 per task) against 75.0% ($2,542). On the 20 hardest
+        DeepSWE tasks, both versions run 1, 2, 4, and 8 agents for a fixed 1.5h with Claude Opus 5.5 (xhigh, Claude Code harness), and we
+        report the pass rate and token budget averaged over 3 seeds: Agensh 1.5 performs better than Agensh 1.0 with larger team sizes, reaching 43.3% against 33.3% with 8 agents, indicating a better scaling of the multi-agent system.</p>
+    </div>
+  </section>
+
+  <section class="wrap" id="method">
+    <p class="statement title">Agensh 1.5 Method</p>
+    <figure>
+      <!-- inline:infrastructure (from figures/infrastructure.svg by ~/inline_svg_figures.py; edit the SVG, then re-run) -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 332" class="figsvg fig-infrastructure" role="img" aria-label="Left, self-organized lifecycle: in Agensh 1.0, Agent 1 and Agent 2 persist from task start for the whole task; in Agensh 1.5, old agents finish and the harness launches new agents (Agent 3 and Agent 4) with the same prompt. Right, coordination rationale: in 1.0, agents ask how others can avoid duplicating their work; in 1.5, agents ask how others can better collaborate with their work.">
+<!-- Agensh 1.5 method updates (Agensh 1.5 project page, Figure 5), written by ~/method_figure_web.py: a vector
+     redrawing of the paper draft's figures/infrastructure.pdf with the page's fonts. -->
+<defs>
+<style>.fig-infrastructure text { font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif; fill:#0f172a; }.fig-infrastructure .col { font-size:18px; font-weight:700; }.fig-infrastructure .row { font-size:20px; font-weight:700; }.fig-infrastructure .agent { font-size:13.5px; font-weight:650; }.fig-infrastructure .note { font-size:14px; }.fig-infrastructure .line { fill:none; stroke:#111; stroke-width:1.2; stroke-linecap:round; }.fig-infrastructure .rule { fill:none; stroke:#bfbfbf; stroke-width:1.2; stroke-dasharray:2 3; }
+</style>
+<marker id="infrastructure-open" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+  <path d="M1 1L9 5L1 9" fill="none" stroke="#111" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+</marker>
+</defs>
+
+<!-- Columns and rows -->
+<text class="col" x="268" y="24" text-anchor="middle">Self-organized lifecycle</text>
+<text class="col" x="768" y="24" text-anchor="middle">Coordination rationale</text>
+<path class="rule" d="M526 6V328M8 176H992"/>
+<text class="row" x="10" y="122">Agensh 1.0</text>
+<text class="row" x="10" y="261">Agensh 1.5</text>
+
+<!-- Lifecycle, Agensh 1.0: persistent agents from task start to the end -->
+<text class="note" x="152" y="52" text-anchor="middle">Task start</text>
+<rect x="158" y="60" width="3" height="104" fill="#111"/>
+<rect x="161" y="82" width="279" height="18" rx="9" fill="#c2f1c8"/>
+<text class="agent" x="300.5" y="95.5" text-anchor="middle">Agent 1</text>
+<rect x="161" y="132" width="279" height="18" rx="9" fill="#ccccff"/>
+<text class="agent" x="300.5" y="145.5" text-anchor="middle">Agent 2</text>
+<text class="note" x="414" y="62" text-anchor="middle">persistent agents</text>
+<path class="line" d="M414 67L392 84M414 67L396 134"/>
+<text class="note" x="489" y="111" text-anchor="middle">time</text>
+<path class="line" d="M467 118H509" marker-end="url(#infrastructure-open)"/>
+
+<!-- Lifecycle, Agensh 1.5: agents finish, and the harness launches new ones -->
+<rect x="158" y="196" width="3" height="104" fill="#111"/>
+<rect x="161" y="212" width="147" height="18" rx="9" fill="#c2f1c8"/>
+<text class="agent" x="234.5" y="225.5" text-anchor="middle">Agent 1</text>
+<rect x="310" y="212" width="130" height="18" rx="9" fill="#f2cfee"/>
+<text class="agent" x="375.0" y="225.5" text-anchor="middle">Agent 4</text>
+<rect x="161" y="262" width="119" height="18" rx="9" fill="#ccccff"/>
+<text class="agent" x="220.5" y="275.5" text-anchor="middle">Agent 2</text>
+<rect x="282" y="262" width="158" height="18" rx="9" fill="#c1e5f5"/>
+<text class="agent" x="361.0" y="275.5" text-anchor="middle">Agent 3</text>
+<path class="line" d="M294 310L309 231M290 310L281 281"/>
+<text class="note" x="282" y="326" text-anchor="middle" style="font-size:12.5px">Old agents finish and harness launches new agents with the same prompt.</text>
+<text class="note" x="489" y="248" text-anchor="middle">time</text>
+<path class="line" d="M467 255H509" marker-end="url(#infrastructure-open)"/>
+
+<!-- Coordination, Agensh 1.0: avoid duplicating each other's work -->
+<path d="M876.0 94.0A15.3 15.3 0 0 1 861.5 114.0A26.1 26.1 0 0 1 822.0 128.6A33.6 33.6 0 0 1 768.0 134.0A33.6 33.6 0 0 1 714.0 128.6A26.1 26.1 0 0 1 674.5 114.0A15.3 15.3 0 0 1 660.0 94.0A15.3 15.3 0 0 1 674.5 74.0A26.1 26.1 0 0 1 714.0 59.4A33.6 33.6 0 0 1 768.0 54.0A33.6 33.6 0 0 1 822.0 59.4A26.1 26.1 0 0 1 861.5 74.0A15.3 15.3 0 0 1 876.0 94.0Z" fill="#fff" stroke="#042433" stroke-width="1.3"/>
+<text class="note" x="768" y="82" text-anchor="middle">How can others</text>
+<text class="note" x="768" y="99" text-anchor="middle">avoid duplicating</text>
+<text class="note" x="768" y="116" text-anchor="middle">my work?</text>
+
+<rect x="626" y="150" width="100" height="22" rx="5" fill="#c2f1c8"/>
+<text class="agent" x="676.0" y="165.5" text-anchor="middle">Agent 1</text>
+<rect x="810" y="150" width="100" height="22" rx="5" fill="#ccccff"/>
+<text class="agent" x="860.0" y="165.5" text-anchor="middle">Agent 2</text>
+<path class="line" d="M680 148L690.5 134.3" marker-end="url(#infrastructure-open)"/>
+<path class="line" d="M856 148L845.5 134.3" marker-end="url(#infrastructure-open)"/>
+
+<!-- Coordination, Agensh 1.5: better collaborate with each other's work -->
+<path d="M876.0 236.0A15.3 15.3 0 0 1 861.5 256.0A26.1 26.1 0 0 1 822.0 270.6A33.6 33.6 0 0 1 768.0 276.0A33.6 33.6 0 0 1 714.0 270.6A26.1 26.1 0 0 1 674.5 256.0A15.3 15.3 0 0 1 660.0 236.0A15.3 15.3 0 0 1 674.5 216.0A26.1 26.1 0 0 1 714.0 201.4A33.6 33.6 0 0 1 768.0 196.0A33.6 33.6 0 0 1 822.0 201.4A26.1 26.1 0 0 1 861.5 216.0A15.3 15.3 0 0 1 876.0 236.0Z" fill="#fff" stroke="#042433" stroke-width="1.3"/>
+<text class="note" x="768" y="224" text-anchor="middle">How can others</text>
+<text class="note" x="768" y="241" text-anchor="middle">better collaborate</text>
+<text class="note" x="768" y="258" text-anchor="middle">with my work?</text>
+
+<rect x="538" y="304" width="100" height="22" rx="5" fill="#c2f1c8"/>
+<text class="agent" x="588.0" y="319.5" text-anchor="middle">Agent 1</text>
+<rect x="654" y="304" width="100" height="22" rx="5" fill="#ccccff"/>
+<text class="agent" x="704.0" y="319.5" text-anchor="middle">Agent 2</text>
+<rect x="770" y="304" width="100" height="22" rx="5" fill="#c1e5f5"/>
+<text class="agent" x="820.0" y="319.5" text-anchor="middle">Agent 3</text>
+<rect x="886" y="304" width="100" height="22" rx="5" fill="#f2cfee"/>
+<text class="agent" x="936.0" y="319.5" text-anchor="middle">Agent 4</text>
+<path class="line" d="M600 302L678.8 268.8" marker-end="url(#infrastructure-open)"/>
+<path class="line" d="M710 302L720.0 282.0" marker-end="url(#infrastructure-open)"/>
+<path class="line" d="M818 302L813.4 283.7" marker-end="url(#infrastructure-open)"/>
+<path class="line" d="M930 302L858.0 268.1" marker-end="url(#infrastructure-open)"/>
+</svg>
+<!-- /inline:infrastructure -->
+      <figcaption><b>Figure 5.</b> Agensh 1.5 method updates compared to 1.0. Left: lifecycle update. In 1.0, every agent persists for
+        the whole task; in 1.5, each agent organizes its own lifecycle by deciding when to finish, and the harness then
+        launches a new agent in its place. Right: coordination update. In 1.0, agents coordinate so that others avoid
+        duplicating their work; in 1.5, we expand this scope by allowing agents to send others suggestions based on
+        their own work.</figcaption>
+    </figure>
+    <div class="prose">
+      <h3>Recap: Agensh 1.0</h3>
+      <p><a href="../">Agensh 1.0</a> <a class="cite" href="#ref-agensh">[1]</a> is a self-organized multi-agent organization harness without a central orchestrator.
+        Every agent receives the same prompt and runs the same cooperation loop concurrently and asynchronously. In each
+        iteration of the loop, an agent discovers and claims an unfinished sub-task for the team, takes action on it, and
+        merges the result into the team's progress. The loop runs on a lightweight organization infrastructure with three
+        components: a shared <a href="https://about.gitea.com/" target="_blank" rel="noopener">Gitea</a> workspace, a
+        <a href="https://mattermost.com/" target="_blank" rel="noopener">Mattermost</a> message interface, and a shared
+        context. The harness
+        is built on top of an arbitrary agentic loop for each agent, and it currently supports
+        <a href="https://github.com/github/copilot-cli" target="_blank" rel="noopener">Copilot</a>,
+        <a href="https://github.com/openai/codex" target="_blank" rel="noopener">Codex</a>,
+        <a href="https://github.com/anthropics/claude-code" target="_blank" rel="noopener">Claude Code</a>, and
+        <a href="https://github.com/earendil-works/pi" target="_blank" rel="noopener">Pi</a>.</p>
+
+      <h3>Agensh 1.5 Self-Organized Lifecycle</h3>
+      <p>In Agensh 1.0, every agent persists for the whole task. It keeps one session from its kickoff to the deadline:
+        an idle detector prompts an agent to continue working, which returns it to the same accumulated context. On
+        long-horizon tasks, we observe that persistent agents tend to remain anchored to their starting point. They mostly
+        make incremental refinements to the area they first claimed, while unfinished work elsewhere, often more critical
+        to the goal, receives less attention.</p>
+      <p><i>Agensh 1.5 lets each agent organize its own lifecycle.</i> An agent decides when to finish its session. Once it has
+        completed its claimed work or explicitly handed it over to a peer, it commits its code, publishes its durable
+        findings to the shared context, and retires. A new agent with a fresh context then takes its place and starts from
+        the organization's current state, which consists of the integrated work in the shared workspace and the findings
+        accumulated in the shared context. The number of concurrent agents therefore stays constant, while the length of
+        each session is set by the agent's own judgment of when its work is complete.</p>
+      <p>A new agent is not anchored to its earlier contribution. It therefore avoids the incremental refinement that
+        persistent agents fall into. The idea of moving history and knowledge from agent context to organization state keeps the
+        organization pursuing the critical unfinished work, which further benefits long-horizon scaling.</p>
+      <!-- TODO: lifecycle ablation result, with numbers, once the experiment finishes. -->
+
+      <h3>Agensh 1.5 Peer Co-Organization via Suggestions</h3>
+      <p>In Agensh 1.0, each agent is told to focus on the work it has claimed, and coordination mostly keeps agents from
+        duplicating each other's work. We observe that an agent's scope is therefore bounded by its own claims. An agent
+        can learn something essential to the whole project by exploring the shared workspace from its own perspective, but
+        when the area it concerns belongs to a peer, the agent neither changes it nor tells the owner, and the problem
+        remains in the project.</p>
+      <p><i>Agensh 1.5 expands the scope of coordination with suggestions.</i> An agent may find an improvement to an area it
+        does not own and publish it as a suggestion on the shared context, where every agent sees it. The owner of the
+        area responds: it adopts the suggestion, or it answers the author with the reason it does not. Claim ownership is
+        unchanged, but knowledge now crosses claim boundaries, and each suggestion ends in either a change or a reasoned
+        answer. The rationale of inter-agent organization thus widens from “how can others avoid duplicating my work?” to
+        “how can others better collaborate with my work?”, extending self-organization to peer
+        co-organization.</p>
+    </div>
+  </section>
+  <section class="wrap release" id="release">
+    <p>Agensh 1.5 is now released at: <a href="https://github.com/microsoft/Agensh" target="_blank" rel="noopener">https://github.com/microsoft/Agensh</a></p>
+  </section>
+</main>
+
+
+<section class="wrap" id="references">
+  <h2>References</h2>
+  <ol class="refs">
+    <li id="ref-agensh">Zhihao Zhan, Ting Song, Li Dong, Shaohan Huang, Jianxun Lian, Yan Xia, and Furu Wei.
+      <a href="https://arxiv.org/abs/2609.26781" target="_blank" rel="noopener">Agensh: Scaling Organizational Intelligence to 1,024 Agents</a>.
+      arXiv preprint arXiv:2609.26781, 2026.</li>
+    <li id="ref-programbench">John Yang, Kilian Lieret, Jeffrey Ma, Parth Thakkar, Dmitrii Pedchenko, Sten Sootla, Emily McMilin,
+      Pengcheng Yin, Rui Hou, Gabriel Synnaeve, Diyi Yang, and Ofir Press.
+      <a href="https://arxiv.org/abs/2605.03546" target="_blank" rel="noopener">ProgramBench: Can language models rebuild programs from scratch?</a>
+      arXiv preprint arXiv:2605.03546, 2026.</li>
+    <li id="ref-deepswe">Wenqi Huang, Charley Lee, Leonard Tng, and Serena Ge.
+      <a href="https://arxiv.org/abs/2607.07946" target="_blank" rel="noopener">DeepSWE: Measuring Frontier Coding Agents on Original, Long-Horizon Engineering Tasks</a>.
+      arXiv preprint arXiv:2607.07946, 2026.</li>
+  </ol>
+</section>
+
+<section class="wrap" id="citation">
+  <h2>Citation</h2>
+  <div class="code-box">
+    <button class="copy-btn" type="button" aria-label="Copy the citation"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5.5" y="5.5" width="8.5" height="8.5" rx="1.5"/><path d="M10.5 5.5V3.5a1.5 1.5 0 0 0-1.5-1.5H3.5A1.5 1.5 0 0 0 2 3.5V9a1.5 1.5 0 0 0 1.5 1.5h2"/></svg><span aria-live="polite">Copy</span></button>
+<pre>@misc{song2026agensh15,
+  title        = {Agensh 1.5: Advancing the Cost-Performance Pareto Frontier with
+                  Multi-Agent Intelligence},
+  author       = {Song, Ting and Zhan, Zhihao and Dong, Li and Wu, Shundi and Wang, Maoquan and
+                  Dong, Hanze and Xu, Xinxing and Huang, Shaohan and Fu, Rao and Fu, Shengyu and
+                  Xia, Yan and Wei, Furu},
+  howpublished = {\url{https://agens-harness.github.io/project/v1-5}},
+  year         = {2026}
+}
+
+@article{zhan2026agensh,
+  title   = {Agensh: Scaling Organizational Intelligence to 1,024 Agents},
+  author  = {Zhan, Zhihao and Song, Ting and Dong, Li and Huang, Shaohan and Lian, Jianxun and
+             Xia, Yan and Wei, Furu},
+  journal = {arXiv preprint arXiv:2609.26781},
+  year    = {2026}
+}</pre>
+  </div>
+</section>
+<footer>
+  <a class="btn" href="#top">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4l8 8h-5v8H9v-8H4z"/></svg>
+    Back to top</a>
+</footer>
+
+<script src="page.js?v=2629c9a676f8"></script>
+</body>
+</html>

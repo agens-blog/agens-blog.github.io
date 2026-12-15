@@ -1,0 +1,28 @@
+---
+/**
+ * A numbered figure: <Figure caption="...">image, chart, or anything</Figure>.
+ * For rich captions (links, italics) use <Fragment slot="caption">...</Fragment>.
+ * `plain` drops the warm paper background; `bleed` lets it run wider than the text column.
+ */
+interface Props {
+	caption?: string;
+	plain?: boolean;
+	bleed?: boolean;
+}
+
+const { caption, plain = false, bleed = false } = Astro.props;
+const hasCaption = Boolean(caption) || Astro.slots.has('caption');
+---
+
+<figure class:list={['figure', { bleed }]}>
+	<div class:list={['figure-media', { plain }]}>
+		<slot />
+	</div>
+	{
+		hasCaption && (
+			<figcaption class="numbered">
+				<slot name="caption">{caption}</slot>
+			</figcaption>
+		)
+	}
+</figure>

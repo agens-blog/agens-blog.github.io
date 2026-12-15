@@ -1,0 +1,10 @@
+---
+// The Agensh 1.5 project page in its original design (src/projects/agensh-1-5.html, its figures, fonts, and
+// page.js in public/blog/agensh-1-5/), under the site header. src/content/blog/agensh-1-5.md lists it on the
+// blog. On the project site, the 1.0 page was its parent directory; the blog doesn't carry it, so its links go to
+// aka.ms/Agensh, which redirects to the 1.0 page on the project site.
+import ProjectPage from '../../layouts/ProjectPage.astro';
+import html from '../../projects/agensh-1-5.html?raw';
+---
+
+<ProjectPage html={html} base="/blog/agensh-1-5/" links={{ '../': 'https://aka.ms/Agensh' }} />

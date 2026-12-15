@@ -1,0 +1,27 @@
+---
+import { type CollectionEntry, getCollection, render } from 'astro:content';
+import Compare from '../../components/post/Compare.astro';
+import Figure from '../../components/post/Figure.astro';
+import Panel from '../../components/post/Panel.astro';
+import BlogPost from '../../layouts/BlogPost.astro';
+
+// Available in every .mdx post without an import.
+const components = { Compare, Figure, Panel };
+
+export async function getStaticPaths() {
+	// Standalone posts have pages of their own in this folder.
+	const posts = await getCollection('blog', (post) => !post.data.standalone);
+	return posts.map((post) => ({
+		params: { slug: post.id },
+		props: post,
+	}));
+}
+type Props = CollectionEntry<'blog'>;
+
+const post = Astro.props;
+const { Content, headings } = await render(post);
+---
+
+<BlogPost {...post.data} headings={headings}>
+	<Content components={components} />
+</BlogPost>

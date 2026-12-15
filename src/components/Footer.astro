@@ -1,0 +1,21 @@
+---
+import { SITE_TITLE } from '../consts';
+---
+
+<footer class="site-footer">
+	<span>&copy; {new Date().getFullYear()} {SITE_TITLE}</span>
+</footer>
+
+<style>
+	.site-footer {
+		display: flex;
+		justify-content: center;
+		gap: 1.5rem;
+		margin-top: 6rem;
+		padding: 2.5rem 1rem 3rem;
+		border-top: 1px solid var(--color-rule);
+		font-family: var(--font-sans);
+		font-size: var(--text-xs);
+		color: var(--color-subtle);
+	}
+</style>

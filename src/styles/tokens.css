@@ -1,0 +1,73 @@
+/*
+  Design tokens shared by every page: the blog's own pages (through global.css) and the project pages kept
+  in their original design (src/layouts/ProjectPage.astro), which take only the site header from the blog.
+*/
+
+:root {
+	--font-serif: 'Source Serif 4 Variable', Charter, Georgia, serif;
+	--font-sans: 'Inter Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+	--font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+
+	--color-bg: #fffefc;
+	--color-cover: #f7f2e9; /* covers and figures */
+	--color-code-bg: #f4f2ee;
+	--color-rule: #e6e2dc;
+	--color-text: #23211f;
+	--color-text-soft: #3a3734;
+	--color-link: #4a4540;
+	--color-muted: #6d6863;
+	--color-subtle: #8d8882;
+	--color-faint: #b0aba4;
+	--color-highlight: rgba(240, 196, 90, 0.32);
+	--color-panel: #f3f1ed; /* comparison cards */
+	--color-accent: #1f63b8;
+	--color-accent-soft: #e7eff9;
+	--color-button: #ece8e2;
+	--color-button-hover: #e0dbd3;
+	--color-hover: rgba(128, 128, 128, 0.1);
+
+	--nav-h: 54px;
+	--measure: 726px;
+	--measure-wide: 1010px;
+	--gutter: 1.3rem;
+	--sidenote-w: 230px;
+
+	/* Type scale, matched to programlab.blog (phone sizes in the media query at the end). */
+	--text-title: 30px;
+	--text-h2: 26px;
+	--text-h3: 20px;
+	--text-lead: 20px;
+	--text-body: 17px;
+	--leading-body: 1.65;
+	--text-note: 15.5px;
+	--text-table: 15px;
+	--text-small: 14px;
+	--text-xs: 13px;
+	--sidenote-gap: 3rem;
+
+	color-scheme: light;
+}
+
+/* Dark theme: set on <html data-theme="dark"> by the script in ThemeInit.astro,
+   which follows the system setting until the reader picks one with the toggle. */
+:root[data-theme='dark'] {
+	color-scheme: dark;
+
+	--color-bg: #181716;
+	--color-cover: #23211e;
+	--color-code-bg: #211f1c;
+	--color-rule: #33302c;
+	--color-text: #ece8e2;
+	--color-text-soft: #d8d3cc;
+	--color-link: #d2ccc4;
+	--color-muted: #a39d95;
+	--color-subtle: #87817a;
+	--color-faint: #615c56;
+	--color-highlight: rgba(240, 196, 90, 0.24);
+	--color-panel: #23211e;
+	--color-accent: #82b3ef;
+	--color-accent-soft: #1b2634;
+	--color-button: #2c2a26;
+	--color-button-hover: #36332f;
+	--color-hover: rgba(160, 160, 160, 0.12);
+}
